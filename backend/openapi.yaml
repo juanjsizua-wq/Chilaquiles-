@@ -1,0 +1,29 @@
+openapi: 3.0.1
+info:
+  title: Chilaquiles Products API (scaffold)
+  version: 0.1.0
+paths:
+  /products:
+    get:
+      summary: List products
+      responses:
+        '200':
+          description: OK
+  /products/{id}:
+    get:
+      summary: Get product
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+  /orders:
+    post:
+      summary: Create order (placeholder)
+      responses:
+        '201':
+          description: Created

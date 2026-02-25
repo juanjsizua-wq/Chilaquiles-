@@ -31,7 +31,15 @@
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+Gates (must be verified and referenced in this plan):
+
+- API responses are JSON and public endpoints defined in OpenAPI/Swagger.
+- Authentication approach documented (JWT + Supabase where applicable).
+- Input/output schemas defined and tied to `zod` validators.
+- `env.example` present and notes about secrets management included.
+- If payments/emails are in scope, adapters for PayPal/Resend are listed and sandbox strategy defined.
+
+Include checklist entries in Phase 0 output showing how each gate is satisfied.
 
 ## Project Structure
 

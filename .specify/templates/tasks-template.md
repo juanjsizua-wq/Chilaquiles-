@@ -18,6 +18,14 @@ description: "Task list template for feature implementation"
 - **[Story]**: Which user story this task belongs to (e.g., US1, US2, US3)
 - Include exact file paths in descriptions
 
+## Constitution Check (tasks required by constitution)
+
+- Ensure foundational tasks include: `T009 Setup environment configuration` with `env.example` and secrets guidance.
+- Add tasks to implement `zod` schemas and tests that exercise them.
+- Add tasks to generate/publish OpenAPI spec and host Swagger UI for the feature.
+- If integrating PayPal/Resend: add adapter tasks, sandbox tests, and idempotency tests for payments.
+- Add CI tasks for OpenAPI validation and secret scanning.
+
 ## Path Conventions
 
 - **Single project**: `src/`, `tests/` at repository root

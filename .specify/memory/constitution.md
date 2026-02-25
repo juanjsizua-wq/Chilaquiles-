@@ -1,50 +1,69 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+Sync Impact Report
+- Version change: unknown -> 0.1.0
+- Modified principles:
+ 	- PRINCIPLE_1_NAME -> API-First y JSON como contrato
+ 	- PRINCIPLE_2_NAME -> Seguridad por defecto
+ 	- PRINCIPLE_3_NAME -> Validación y Schemas (Zod)
+ 	- PRINCIPLE_4_NAME -> Documentación y Observabilidad
+ 	- PRINCIPLE_5_NAME -> Integraciones de Pagos y Mensajería
+- Added sections: none (same structure, content filled)
+- Removed sections: none
+- Templates requiring review: ⚠ pending
+	- .specify/templates/plan-template.md -> ⚠ pending (revisar "Constitution Check")
+	- .specify/templates/spec-template.md -> ⚠ pending (alinear requisitos obligatorios)
+	- .specify/templates/tasks-template.md -> ⚠ pending (asegurar tareas obligatorias por principio)
+- Follow-up TODOs:
+	- RATIFICATION_DATE: TODO(RATIFICATION_DATE): fecha de adopción original desconocida; definir.
+-->
+
+# Chilaquiles Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### API-First y JSON como contrato
+Todas las interfaces públicas del proyecto MUST exponer APIs RESTful construidas con Express.js, retornando respuestas en formato JSON estructurado. Los endpoints MUST documentarse con OpenAPI/Swagger y cada contrato de entrada/salida MUST aparecer en `contracts/` cuando aplique.
+Rationale: JSON como único formato de respuesta garantiza consistencia entre clientes; OpenAPI facilita clientes, validación y pruebas contractuales.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+### Seguridad por defecto
+La aplicación MUST usar autenticación basada en JWT para los endpoints protegidos y delegar persistencia/autenticación de usuarios a Supabase cuando sea apropiado. NO se deben commitear secretos. Los valores de configuración sensibles MUST residir en variables de entorno y el repositorio debe incluir `env.example` sin secretos reales.
+Rationale: Seguridad por defecto reduce riesgo de fugas; la separación de secretos y código facilita rotación y cumplimiento.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### Validación y Schemas (Zod)
+Todo input recibido por la API MUST validarse explícitamente usando `zod` y las rutas MUST transformar/normalizar los datos antes de la lógica de negocio. Los tipos zod usados en producción MUST tener documentación JSDoc y, cuando sea posible, generar o sincronizar con los tipos TypeScript usados por el proyecto.
+Rationale: Validación centralizada evita errores silenciosos y facilita la generación de contratos y tests.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### Documentación y Observabilidad
+Todas las funciones públicas MUST incluir JSDoc; la API MUST publicar especificación OpenAPI generada (Swagger UI) y los logs MUST ser estructurados (JSON) con correlación de request-id. Las respuestas de error MUST seguir un formato JSON consistente (code, message, details) y la aplicación MUST exponer métricas básicas (latencia, errores 4xx/5xx) para observabilidad.
+Rationale: Documentación y observabilidad aceleran la depuración, onboardings y automatización de QA/monitoring.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### Integraciones de Pagos y Mensajería
+Las integraciones externas (PayPal para pagos, Resend para emails) MUST implementarse con adaptadores desacoplados, soportar entornos de prueba/sandbox, y garantizar idempotencia en operaciones críticas (p.ej. cobros, confirmaciones). Los eventos externos MUST registrarse y reconfirmarse cuando corresponda.
+Rationale: Aislar integraciones reduce el blast radius ante fallos y facilita pruebas e intercambio de proveedores.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+## Restricciones Técnicas y Seguridad
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+- Stack principal: Node.js (ES6+), Express.js, Supabase (Postgres + Auth), JWT para tokens.
+- Validación: `zod` para esquemas; tipos sincronizados con JSDoc/TypeScript cuando aplique.
+- Documentación: OpenAPI/Swagger + JSDoc en funciones públicas.
+- Respuestas: JSON en todas las APIs públicas; errores en formato consistente.
+- Configuración: `env.example` en repo; variables reales en entorno/secret manager.
+- Dependencias: Mantener dependencias actualizadas y aplicar escaneos de seguridad en CI.
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+## Desarrollo, Flujo y Quality Gates
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+- Práctica de desarrollo: PRs con pruebas y documentación; al menos una aprobación de mantenedor para cambios en APIs públicas o seguridad.
+- Tests obligatorios: unitarios + contract tests para endpoints públicos; integración para flujos de pagos. Los tests de contrato MUST ejecutarse en CI antes de merge.
+- CI gates: lint, type-check (si aplica), tests, OpenAPI validation, y escaneo de secretos.
+- TDD recomendado: escribir tests antes de la implementación en cambios de comportamiento críticos.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+- Enmiendas: Cualquier cambio a esta constitución MUST presentarse como PR que describa la modificación, impacto y plan de migración. Se requiere la aprobación de al menos 2 mantenedores (o, si no hay 2, aprobación del responsable del repo).
+- Versionado de la constitución: SemVer aplicado a gobernanza:
+	- MAJOR: redefinición incompatible de principios o eliminación de secciones obligatorias.
+	- MINOR: adición de nuevos principios o secciones materiales.
+	- PATCH: aclaraciones, correcciones tipográficas o reescrituras no sustantivas.
+- Proceso de revisión de cumplimiento: Antes de merge, los PRs que cambien APIs públicas o seguridad MUST incluir una sección "Constitution Check" que liste cómo satisface cada principio afectado.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 0.1.0 | **Ratified**: TODO(RATIFICATION_DATE): definir fecha de adopción | **Last Amended**: 2026-02-24
